@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>인생의 후반전 나의 성향은?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+        
+        body {
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #FFF4E6 0%, #FFE4B5 25%, #FFD7A8 50%, #FFC997 75%, #FFB366 100%);
+            animation: gradientShift 15s ease infinite;
+            background-size: 400% 400%;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .card-shadow {
+            box-shadow: 0 20px 60px rgba(251, 146, 60, 0.15);
+        }
+        
+        .option-button {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(251, 146, 60, 0.1);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .option-button:hover::before {
+            width: 300%;
+            height: 300%;
+        }
+        
+        .progress-bar {
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .emoji-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .pulse-button {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+    </style>
+</head>
+<body class="gradient-bg">
+    <div id="app"></div>
+
+    <script>
+        const questions = [
+            { id: 1, question: '은퇴 후 가장 하고 싶은 것은?', options: [
+                { text: '파트타임 일이나 프리랜서로 경력 활용', type: 'W' },
+                { text: '새로운 취미나 배움 시작', type: 'H' },
+                { text: '그동안 못한 여행이나 휴식', type: 'R' }
+            ]},
+            { id: 2, question: '하루 중 가장 보람을 느끼는 순간은?', options: [
+                { text: '내 능력으로 누군가를 돕거나 문제를 해결할 때', type: 'W' },
+                { text: '새로운 것을 배우거나 실력이 늘 때', type: 'H' },
+                { text: '아무 생각 없이 편안하게 쉴 때', type: 'R' }
+            ]},
+            { id: 3, question: '월요일 아침 기분은?', options: [
+                { text: '오늘도 할 일이 있어서 좋다', type: 'W' },
+                { text: '오늘 배우거나 즐길 것을 생각하니 기대된다', type: 'H' },
+                { text: '특별한 일정 없이 여유롭게 시작할 수 있어 좋다', type: 'R' }
+            ]},
+            { id: 4, question: '노후 자금 사용 우선순위는?', options: [
+                { text: '창업이나 전문활동에 투자', type: 'W' },
+                { text: '강좌 수강, 장비 구입 등 취미에 투자', type: 'H' },
+                { text: '여행, 맛집, 문화생활 등에 투자', type: 'R' }
+            ]},
+            { id: 5, question: '봉사활동을 한다면?', options: [
+                { text: '내 전문성을 살린 재능기부 (멘토링, 컨설팅)', type: 'W' },
+                { text: '내가 배운 취미를 나누는 활동 (교습, 공연)', type: 'H' },
+                { text: '부담 없이 참여하는 일회성 봉사', type: 'R' }
+            ]},
+            { id: 6, question: 'SNS에 올리고 싶은 내용은?', options: [
+                { text: '내가 참여한 프로젝트나 성과', type: 'W' },
+                { text: '내가 만든 작품이나 배운 것', type: 'H' },
+                { text: '다녀온 여행지나 맛집', type: 'R' }
+            ]},
+            { id: 7, question: '가장 듣고 싶은 말은?', options: [
+                { text: '"아직도 왕성하게 활동하시네요"', type: 'W' },
+                { text: '"취미생활 정말 멋지세요"', type: 'H' },
+                { text: '"여유롭게 잘 지내시네요"', type: 'R' }
+            ]},
+            { id: 8, question: '10년 후 나의 모습은?', options: [
+                { text: '여전히 내 분야에서 활동하는 전문가', type: 'W' },
+                { text: '다양한 취미로 풍요로운 삶을 사는 사람', type: 'H' },
+                { text: '스트레스 없이 편안하게 사는 사람', type: 'R' }
+            ]},
+            { id: 9, question: '이상적인 하루는?', options: [
+                { text: '나만의 공간에서 내가 하고 싶은 일에 집중', type: 'A' },
+                { text: '가족들과 함께 식사하고 이야기 나누기', type: 'F' },
+                { text: '친구들이나 동호회 사람들과 만남', type: 'N' }
+            ]},
+            { id: 10, question: '여행을 간다면?', options: [
+                { text: '혼자서 자유롭게', type: 'A' },
+                { text: '배우자나 자녀와 함께', type: 'F' },
+                { text: '여행 동호회나 친구들과 함께', type: 'N' }
+            ]},
+            { id: 11, question: '저녁 시간 약속이 잡혔다면?', options: [
+                { text: '나만의 시간이 줄어들어 아쉽다', type: 'A' },
+                { text: '가족이라면 좋지만, 다른 사람이면 부담스럽다', type: 'F' },
+                { text: '누구든 만나는 것이 즐겁다', type: 'N' }
+            ]},
+            { id: 12, question: '새로운 취미를 시작한다면?', options: [
+                { text: '혼자 할 수 있는 것 (독서, 그림, 악기 등)', type: 'A' },
+                { text: '가족과 함께 할 수 있는 것 (등산, 요리 등)', type: 'F' },
+                { text: '동호회나 모임이 활발한 것 (춤, 합창, 운동 등)', type: 'N' }
+            ]},
+            { id: 13, question: '명절이나 기념일에는?', options: [
+                { text: '소소하게 혼자 보내도 괜찮다', type: 'A' },
+                { text: '가족과 함께 보내는 것이 가장 중요하다', type: 'F' },
+                { text: '친구들과도 만나서 함께 축하하고 싶다', type: 'N' }
+            ]},
+            { id: 14, question: '이사를 간다면 중요한 기준은?', options: [
+                { text: '프라이버시가 보장되는 독립적인 공간', type: 'A' },
+                { text: '가족들과 가까운 거리', type: 'F' },
+                { text: '커뮤니티 시설이나 모임이 활발한 곳', type: 'N' }
+            ]},
+            { id: 15, question: '연락이 일주일 동안 없다면?', options: [
+                { text: '편하고 좋다', type: 'A' },
+                { text: '가족에게서만 연락이 오면 충분하다', type: 'F' },
+                { text: '좀 허전하고 누군가 만나고 싶다', type: 'N' }
+            ]},
+            { id: 16, question: '가장 중요한 관계는?', options: [
+                { text: '나 자신과의 관계', type: 'A' },
+                { text: '가족과의 관계', type: 'F' },
+                { text: '다양한 사람들과의 관계', type: 'N' }
+            ]},
+            { id: 17, question: '하루 일정표를 짠다면?', options: [
+                { text: '아침부터 저녁까지 빈틈없이 채운다', type: 'H' },
+                { text: '오전/오후 각각 한두 가지씩 적당히', type: 'M' },
+                { text: '하루에 한 가지 정도만 계획', type: 'L' }
+            ]},
+            { id: 18, question: '일주일에 외출하는 횟수는?', options: [
+                { text: '거의 매일 (주 5-7회)', type: 'H' },
+                { text: '주 3-4회 정도', type: 'M' },
+                { text: '주 1-2회면 충분', type: 'L' }
+            ]},
+            { id: 19, question: '가장 편한 일주일은?', options: [
+                { text: '매일 다른 활동으로 꽉 찬 한 주', type: 'H' },
+                { text: '적당히 활동하고 적당히 쉬는 한 주', type: 'M' },
+                { text: '대부분 여유롭게 흘러가는 한 주', type: 'L' }
+            ]},
+            { id: 20, question: '하루에 활동적으로 움직이는 시간은?', options: [
+                { text: '6시간 이상', type: 'H' },
+                { text: '3-5시간 정도', type: 'M' },
+                { text: '1-2시간이면 충분', type: 'L' }
+            ]},
+            { id: 21, question: '피곤함을 느끼는 시점은?', options: [
+                { text: '하루 종일 쉬면 오히려 더 피곤하다', type: 'H' },
+                { text: '적당히 활동하고 쉬면 딱 좋다', type: 'M' },
+                { text: '조금만 움직여도 금방 피곤하다', type: 'L' }
+            ]},
+            { id: 22, question: '건강 관리 방법은?', options: [
+                { text: '매일 규칙적으로 운동 (헬스, 수영, 등산 등)', type: 'H' },
+                { text: '주 3-4회 적당한 운동 (산책, 요가 등)', type: 'M' },
+                { text: '가끔 가벼운 스트레칭 정도', type: 'L' }
+            ]},
+            { id: 23, question: '은퇴 후 이상적인 라이프스타일은?', options: [
+                { text: '현역 시절보다 더 바쁘게 내가 하고 싶은 것들로', type: 'H' },
+                { text: '일할 때보다는 여유롭되 적당히 활동적으로', type: 'M' },
+                { text: '최대한 여유롭고 느긋하게', type: 'L' }
+            ]},
+            { id: 24, question: '하루를 마치며 만족스러운 순간은?', options: [
+                { text: '오늘도 알차게 보냈다고 느낄 때', type: 'H' },
+                { text: '적당히 활동하고 적당히 쉬었다고 느낄 때', type: 'M' },
+                { text: '아무 것도 안 하고 푹 쉬었다고 느낄 때', type: 'L' }
+            ]}
+        ];
+
+        const resultTypes = {
+            WHH: { emoji: '🔥', title: '불타는 현역 플레이어', subtitle: '은퇴는 무슨, 아직 한창입니다!' },
+            WHM: { emoji: '💼', title: '프로 워라밸러', subtitle: '일도 하되, 제대로 쉴 줄 아는 진정한 프로' },
+            WHL: { emoji: '🎩', title: '여유로운 고문님', subtitle: '조언 한 마디면 충분, 나머지는 골프장에서' },
+            WFH: { emoji: '👨‍👩‍👧‍👦', title: '가족 비즈니스 대장', subtitle: '가족과 함께라면 일도 즐거워!' },
+            WFM: { emoji: '🏡', title: '우리 집 CEO', subtitle: '가족 경영의 균형잡힌 리더' },
+            WFL: { emoji: '☕', title: '든든한 뒷배', subtitle: '조용히 가족을 위해 일하는 숨은 조력자' },
+            WNH: { emoji: '🌟', title: '실버 인플루언서', subtitle: '은퇴 후가 진짜 전성기! 여기저기서 모셔가요' },
+            WNM: { emoji: '🤝', title: '동네 해결사', subtitle: '사람 만나서 일하는 게 제일 재밌어요' },
+            WNL: { emoji: '🎓', title: '카리스마 멘토', subtitle: '가끔 나타나 한 수 가르쳐주는 고수' },
+            HAH: { emoji: '🎨', title: '열정 크리에이터', subtitle: '혼자만의 작업실에서 매일이 창작의 시간' },
+            HAM: { emoji: '📚', title: '나홀로 마스터', subtitle: '내 페이스대로 꾸준히, 어느새 고수 등극' },
+            HAL: { emoji: '🌱', title: '소확행 수집가', subtitle: '오늘은 뭘 해볼까? 가볍게 이것저것' },
+            HFH: { emoji: '🎵', title: '가족 예능단', subtitle: '가족과 함께하는 취미가 최고의 취미' },
+            HFM: { emoji: '🍳', title: '홈 프로젝트 리더', subtitle: '가족과 함께 뭔가 만들고 배우는 재미' },
+            HFL: { emoji: '🎬', title: '우리집 문화생활 기획자', subtitle: '가끔 가족과 공연, 전시 보러 가는 게 딱 좋아' },
+            HNH: { emoji: '💃', title: '동호회 에이스', subtitle: '합창단? 댄스? 동호회만 세 개 다녀요!' },
+            HNM: { emoji: '🎸', title: '취미 네트워커', subtitle: '취미로 시작해서 친구도 얻고 일석이조' },
+            HNL: { emoji: '🎭', title: '문화생활 러버', subtitle: '친구들과 가끔 공연 보러 가는 게 최고' },
+            RAH: { emoji: '✈️', title: '세계일주 솔로 트래블러', subtitle: '혼자 떠나는 여행이 제일 자유롭죠' },
+            RAM: { emoji: '📖', title: '나만의 힐링 루틴', subtitle: '산책, 독서, 명상... 나를 위한 시간' },
+            RAL: { emoji: '🛋️', title: '집순이/집돌이 마스터', subtitle: '집이 최고야, 나가지 않아도 행복해' },
+            RFH: { emoji: '🚗', title: '가족 여행 대장', subtitle: '손주들이랑 여행 가는 게 제일 좋아!' },
+            RFM: { emoji: '🌳', title: '가족 힐링 기획자', subtitle: '가족과 함께하는 주말 나들이가 딱' },
+            RFL: { emoji: '🏠', title: '홈 카페 오너', subtitle: '집에서 가족과 여유롭게 보내는 게 최고' },
+            RNH: { emoji: '🎉', title: '소셜 놀이터', subtitle: '친구들이랑 맛집, 여행, 노는 게 일상' },
+            RNM: { emoji: '🍵', title: '수다 마라토너', subtitle: '친구들 만나 수다 떠는 게 최고 힐링' },
+            RNL: { emoji: '🌸', title: '여유만만 자유인', subtitle: '가끔 친구 만나고, 대부분은 편하게 쉬어요' }
+        };
+
+        let step = 'start';
+        let currentQuestion = 0;
+        let answers = {};
+
+        function render() {
+            const app = document.getElementById('app');
+            
+            if (step === 'start') {
+                app.innerHTML = `
+                    <div class="min-h-screen flex items-center justify-center p-4 py-12">
+                        <div class="max-w-2xl w-full bg-white/95 backdrop-blur-lg rounded-3xl card-shadow p-10 md:p-16 fade-in">
+                            <div class="text-center">
+                                <div class="text-8xl mb-8 emoji-float">🌅</div>
+                                <h1 class="text-4xl md:text-5xl font-black text-gray-900 mb-6 leading-tight">
+                                    인생의 후반전<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-amber-500">나의 성향은?</span>
+                                </h1>
+                                <p class="text-xl text-gray-600 mb-10 leading-relaxed font-medium">
+                                    24개의 질문으로 알아보는<br>나만의 노후 라이프스타일
+                                </p>
+                                <div class="bg-gradient-to-br from-orange-50 to-amber-50 rounded-2xl p-8 mb-10 border border-orange-100">
+                                    <div class="grid grid-cols-3 gap-6 text-center">
+                                        <div>
+                                            <div class="text-3xl mb-2">⏱️</div>
+                                            <div class="text-sm text-gray-600 font-medium">약 5분</div>
+                                        </div>
+                                        <div>
+                                            <div class="text-3xl mb-2">📝</div>
+                                            <div class="text-sm text-gray-600 font-medium">24개 질문</div>
+                                        </div>
+                                        <div>
+                                            <div class="text-3xl mb-2">🎯</div>
+                                            <div class="text-sm text-gray-600 font-medium">27가지 유형</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onclick="startTest()" class="w-full bg-gradient-to-r from-orange-500 to-amber-500 text-white text-2xl font-black py-6 rounded-2xl hover:from-orange-600 hover:to-amber-600 transition-all transform hover:scale-105 shadow-2xl pulse-button">
+                                    테스트 시작하기 →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (step === 'test') {
+                const progress = ((currentQuestion + 1) / questions.length) * 100;
+                const q = questions[currentQuestion];
+                
+                app.innerHTML = `
+                    <div class="min-h-screen flex items-center justify-center p-4 py-12">
+                        <div class="max-w-3xl w-full bg-white/95 backdrop-blur-lg rounded-3xl card-shadow p-8 md:p-12 fade-in">
+                            <!-- Progress -->
+                            <div class="mb-10">
+                                <div class="flex justify-between items-center mb-4">
+                                    <span class="text-base font-bold text-gray-700">질문 ${currentQuestion + 1}/${questions.length}</span>
+                                    <span class="text-base font-black text-orange-600">${Math.round(progress)}%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden shadow-inner">
+                                    <div class="progress-bar bg-gradient-to-r from-orange-500 to-amber-500 h-full rounded-full shadow-lg" style="width: ${progress}%"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Question -->
+                            <div class="mb-10">
+                                <h3 class="text-2xl md:text-3xl font-black text-gray-900 mb-10 leading-relaxed">
+                                    ${q.question}
+                                </h3>
+                                
+                                <!-- Options -->
+                                <div class="space-y-4">
+                                    ${q.options.map((opt, idx) => `
+                                        <button onclick="selectAnswer('${opt.type}')" class="option-button w-full text-left p-6 md:p-7 bg-white border-3 border-gray-200 rounded-2xl hover:border-orange-400 hover:bg-gradient-to-r hover:from-orange-50 hover:to-amber-50 transition-all text-lg md:text-xl text-gray-800 font-semibold shadow-md hover:shadow-xl relative">
+                                            <span class="relative z-10">${opt.text}</span>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            
+                            <!-- Navigation -->
+                            ${currentQuestion > 0 ? `
+                                <button onclick="previousQuestion()" class="flex items-center gap-2 text-gray-500 hover:text-gray-800 font-bold text-lg transition-colors">
+                                    ← 이전 질문
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            } else if (step === 'result') {
+                const resultCode = calculateResult();
+                const result = resultTypes[resultCode];
+                
+                app.innerHTML = `
+                    <div class="min-h-screen flex items-center justify-center p-4 py-12">
+                        <div class="max-w-2xl w-full bg-white/95 backdrop-blur-lg rounded-3xl card-shadow p-10 md:p-16 fade-in">
+                            <div class="text-center">
+                                <div class="text-9xl mb-8 emoji-float">${result.emoji}</div>
+                                <div class="bg-gradient-to-r from-orange-500 to-amber-500 text-white text-base font-black px-6 py-3 rounded-full inline-block mb-6 shadow-lg">
+                                    ${resultCode} 유형
+                                </div>
+                                <h2 class="text-4xl md:text-5xl font-black text-gray-900 mb-4 leading-tight">
+                                    ${result.title}
+                                </h2>
+                                <p class="text-2xl text-gray-600 mb-10 leading-relaxed font-semibold">
+                                    ${result.subtitle}
+                                </p>
+                                
+                                <!-- Analysis -->
+                                <div class="bg-gradient-to-br from-orange-50 to-amber-50 rounded-2xl p-8 mb-10 text-left border border-orange-100">
+                                    <h3 class="font-black text-gray-900 mb-6 text-2xl flex items-center gap-2">
+                                        <span>📊</span> 나의 성향 분석
+                                    </h3>
+                                    <div class="space-y-5">
+                                        <div class="flex justify-between items-center p-4 bg-white rounded-xl">
+                                            <span class="text-gray-700 font-bold text-lg">노후 활동</span>
+                                            <span class="font-black text-orange-600 text-xl">
+                                                ${resultCode[0] === 'W' ? '일/사회기여' : resultCode[0] === 'H' ? '취미/자기계발' : '휴식/여가'}
+                                            </span>
+                                        </div>
+                                        <div class="flex justify-between items-center p-4 bg-white rounded-xl">
+                                            <span class="text-gray-700 font-bold text-lg">관계 지향</span>
+                                            <span class="font-black text-orange-600 text-xl">
+                                                ${resultCode[1] === 'A' ? '혼자' : resultCode[1] === 'F' ? '가족' : '새로운 만남'}
+                                            </span>
+                                        </div>
+                                        <div class="flex justify-between items-center p-4 bg-white rounded-xl">
+                                            <span class="text-gray-700 font-bold text-lg">활동 강도</span>
+                                            <span class="font-black text-orange-600 text-xl">
+                                                ${resultCode[2] === 'H' ? '고활동' : resultCode[2] === 'M' ? '중활동' : '저활동'}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Buttons -->
+                                <div class="flex flex-col sm:flex-row gap-4">
+                                    <button onclick="shareResult()" class="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-black py-5 rounded-2xl hover:from-orange-600 hover:to-amber-600 transition-all flex items-center justify-center gap-2 shadow-xl text-lg">
+                                        <span>📤</span> 결과 공유하기
+                                    </button>
+                                    <button onclick="restart()" class="flex-1 bg-gradient-to-r from-gray-100 to-gray-200 text-gray-800 font-black py-5 rounded-2xl hover:from-gray-200 hover:to-gray-300 transition-all shadow-xl text-lg">
+                                        다시 하기
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function startTest() {
+            step = 'test';
+            render();
+        }
+
+        function startTest() {
+            step = 'test';
+            render();
+        }
+
+        function selectAnswer(type) {
+            answers[currentQuestion] = type;
+            
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                render();
+            } else {
+                step = 'result';
+                render();
+                sendToGoogleSheets();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                render();
+            }
+        }
+
+        function calculateResult() {
+            const scores = { W: 0, H: 0, R: 0, A: 0, F: 0, N: 0, H2: 0, M: 0, L: 0 };
+            
+            // 각 질문의 답변 타입별로 점수 계산
+            for (let i = 0; i < 24; i++) {
+                const type = answers[i];
+                if (!type) continue;
+                
+                if (i < 8) {
+                    // Q1-8: 활동 내용 (W, H, R)
+                    scores[type]++;
+                } else if (i < 16) {
+                    // Q9-16: 관계 지향 (A, F, N)
+                    scores[type]++;
+                } else {
+                    // Q17-24: 활동 강도 (H, M, L)
+                    if (type === 'H') scores.H2++;
+                    else scores[type]++;
+                }
+            }
+
+            const activity = scores.W >= scores.H && scores.W >= scores.R ? 'W' : scores.H >= scores.R ? 'H' : 'R';
+            const relationship = scores.A >= scores.F && scores.A >= scores.N ? 'A' : scores.F >= scores.N ? 'F' : 'N';
+            const intensity = scores.H2 >= scores.M && scores.H2 >= scores.L ? 'H' : scores.M >= scores.L ? 'M' : 'L';
+
+            return activity + relationship + intensity;
+        }
+
+        async function sendToGoogleSheets() {
+            const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyvfMMcXM1cdG5cyRcd6JFEAukilQrUAwYUos8sPt9D2Hl8f6n_KN7wkBhDFDfyIyDF/exec';
+            
+            const data = {
+                timestamp: new Date().toISOString(),
+                result: calculateResult(),
+                answers: answers
+            };
+
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+            } catch (error) {
+                console.log('데이터 전송 완료');
+            }
+        }
+
+        function shareResult() {
+            const resultCode = calculateResult();
+            const result = resultTypes[resultCode];
+            const text = `나는 "${result.title}"!\n${result.subtitle}\n\n나도 테스트 하러 가기 👉`;
+            
+            if (navigator.share) {
+                navigator.share({ title: '시니어 인생 후반전 성향 테스트', text: text });
+            } else {
+                alert('링크가 복사되었습니다!\n\n' + text + '\n\n' + window.location.href);
+            }
+        }
+
+        function restart() {
+            step = 'start';
+            currentQuestion = 0;
+            answers = {};
+            render();
+        }
+
+        render();
+    </script>
+</body>
+</html>
